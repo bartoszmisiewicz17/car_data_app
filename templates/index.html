@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoBaza — Katalog Samochodów</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">Auto<strong>Baza</strong></span>
+      </div>
+      <p class="header-tagline">Katalog samochodów · SQLite · Python</p>
+    </div>
+  </header>
+
+  <!-- STATS BAR -->
+  <section class="stats-bar" id="statsBar">
+    <div class="stat-item">
+      <span class="stat-value" id="s-count">—</span>
+      <span class="stat-label">samochodów</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-value" id="s-przebieg">—</span>
+      <span class="stat-label">śr. przebieg (km)</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-value" id="s-spalanie">—</span>
+      <span class="stat-label">śr. spalanie (l/100)</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-value" id="s-moc">—</span>
+      <span class="stat-label">śr. moc (KM)</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-value" id="s-cena">—</span>
+      <span class="stat-label">śr. cena (PLN)</span>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Szukaj marki lub modelu…"
+          autocomplete="off"
+        />
+        <button class="clear-btn" id="clearSearch" title="Wyczyść">✕</button>
+      </div>
+
+      <div class="sort-wrap">
+        <label class="sort-label" for="sortSelect">Sortuj:</label>
+        <select id="sortSelect" class="sort-select">
+          <option value="marka">Marka A–Z</option>
+          <option value="marka-desc">Marka Z–A</option>
+          <option value="cena_rynkowa">Cena rosnąco</option>
+          <option value="cena_rynkowa-desc">Cena malejąco</option>
+          <option value="moc_km">Moc rosnąco</option>
+          <option value="moc_km-desc">Moc malejąco</option>
+          <option value="przebieg_km">Przebieg rosnąco</option>
+          <option value="przebieg_km-desc">Przebieg malejąco</option>
+          <option value="spalanie_l100km">Spalanie rosnąco</option>
+          <option value="spalanie_l100km-desc">Spalanie malejąco</option>
+        </select>
+      </div>
+
+      <span class="result-count" id="resultCount"></span>
+    </div>
+
+    <!-- GRID -->
+    <div class="car-grid" id="carGrid">
+      <div class="loading-state">
+        <span class="spinner"></span>
+        <p>Ładowanie bazy danych…</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Zamknij">✕</button>
+
+      <div class="modal-header">
+        <p class="modal-eyebrow" id="modalMarka"></p>
+        <h2 class="modal-title" id="modalTitle"></h2>
+      </div>
+
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-block">
+            <span class="detail-icon">⬡</span>
+            <span class="detail-label">Przebieg</span>
+            <span class="detail-val" id="dPrzebieg"></span>
+          </div>
+          <div class="detail-block">
+            <span class="detail-icon">⛽</span>
+            <span class="detail-label">Spalanie</span>
+            <span class="detail-val" id="dSpalanie"></span>
+          </div>
+          <div class="detail-block">
+            <span class="detail-icon">⚡</span>
+            <span class="detail-label">Moc</span>
+            <span class="detail-val" id="dMoc"></span>
+          </div>
+          <div class="detail-block highlight">
+            <span class="detail-icon">◈</span>
+            <span class="detail-label">Cena rynkowa</span>
+            <span class="detail-val" id="dCena"></span>
+          </div>
+        </div>
+
+        <div class="bar-section">
+          <p class="bar-label">Moc na tle bazy</p>
+          <div class="bar-track"><div class="bar-fill" id="barMoc"></div></div>
+          <p class="bar-label">Cena na tle bazy</p>
+          <div class="bar-track"><div class="bar-fill" id="barCena"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>AutoBaza · Flask + SQLite + Python · <span id="carCount2">—</span> rekordów</p>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
