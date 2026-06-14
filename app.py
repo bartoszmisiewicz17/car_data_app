@@ -1,37 +1,52 @@
-from flask import Flask, render_template, jsonify, request
-from database import init_db, get_all_cars, get_car_by_id, search_cars, get_stats
+"""
+Główny moduł aplikacji webowej AutoBaza.
+Wykorzystuje framework Flask do renderowania widoków i obsługi zapytań API.
+"""
 
+from flask import Flask, render_template, request
+from database import init_db, get_all_cars, search_cars, get_stats
+
+# Inicjalizacja instancji aplikacji Flask
 app = Flask(__name__)
+
+# Wymuszenie inicjalizacji bazy danych przy każdym starcie aplikacji
+with app.app_context():
+    init_db()
 
 @app.route("/")
 def index():
-    return render_template("index.html")
-
-@app.route("/api/cars")
-def api_cars():
+    """
+    Główny kontroler aplikacji. Obsługuje wyświetlanie strony głównej.
+    Pobiera parametry wyszukiwania i sortowania z adresu URL (metoda GET).
+    Następnie przekazuje odpowiednie dane z bazy do szablonu HTML.
+    """
+    # Pobieranie parametrów z zapytania URL (domyślne wartości jeśli brak)
     sort_by = request.args.get("sort_by", "marka")
     order = request.args.get("order", "asc")
-    cars = get_all_cars(sort_by=sort_by, order=order)
-    return jsonify(cars)
+    search_query = request.args.get("q", "")
 
-@app.route("/api/cars/<int:car_id>")
-def api_car(car_id):
-    car = get_car_by_id(car_id)
-    if car:
-        return jsonify(car)
-    return jsonify({"error": "Nie znaleziono samochodu"}), 404
+    # Logika wyboru odpowiedniej funkcji pobierającej dane z bazy
+    if search_query:
+        # Jeśli użytkownik coś wpisał w pole wyszukiwania, szukamy
+        cars = search_cars(search_query)
+    else:
+        # W przeciwnym razie pobieramy wszystkie auta z odpowiednim sortowaniem
+        cars = get_all_cars(sort_by=sort_by, order=order)
 
-@app.route("/api/search")
-def api_search():
-    query = request.args.get("q", "")
-    cars = search_cars(query)
-    return jsonify(cars)
-
-@app.route("/api/stats")
-def api_stats():
+    # Pobieranie statystyk ogólnych o bazie danych
     stats = get_stats()
-    return jsonify(stats)
+
+    # Zwracanie wyrenderowanego szablonu HTML wraz z przekazanymi danymi
+    # TO WŁAŚNIE TUTAJ PRZEKAZUJEMY ZMIENNĄ 'stats' DO HTML-a!
+    return render_template(
+        "index.html", 
+        cars=cars, 
+        stats=stats, 
+        current_sort=sort_by, 
+        current_order=order, 
+        current_query=search_query
+    )
 
 if __name__ == "__main__":
-    init_db()
+    # Uruchomienie serwera deweloperskiego na domyślnym porcie 5000
     app.run(debug=True, port=5000)
